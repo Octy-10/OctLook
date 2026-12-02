@@ -23,7 +23,7 @@
 
 - **设计文件秒开**：PSD / PSB 由 Rust 自研解析（含 16/32 bit、CMYK、Lab），AI / PDF 矢量渲染放大不糊，CDR、Sketch、XD、Figma、Affinity 等读取内嵌预览，相机 RAW 与 HEIC 也能直接看。
 - **空格预览**（Windows）：在资源管理器或桌面选中文件按空格，弹出按原始比例显示的预览窗，方向键切换文件时预览跟随，再按空格或 Esc 关闭；预览窗不抢焦点。
-- **多种格式一站预览**：视频、音频（显示专辑封面）、文本与代码（自动识别 GBK 等编码，语法高亮，Markdown 渲染）、字体（多字号样张）都能直接预览；设计文件、PDF、代码等还能一键用电脑上更专业的软件（如 Photoshop、VS Code）打开。
+- **多种格式一站预览**：视频、音频（实时频谱，长条小窗）、文本与代码（自动识别 GBK 等编码，语法高亮，Markdown 渲染）、字体（多字号样张）都能直接预览；设计文件、PDF、代码等还能一键用电脑上更专业的软件（如 Photoshop、VS Code）打开。
 - **系统级缩略图**（Windows）：安装后资源管理器直接显示 PSD、AI、EPS、SVG、CDR 等文件的缩略图，并带与官方软件配色一致的格式角标，不用再逐个打开确认。
 - **离线文字识别**：内置 PaddleOCR PP-OCRv5 轻量模型，一键提取简繁中文、英文、日文，竖排与倾斜文字也能识别；全程本地运行，不上传任何图片。
 - **随手标注与裁剪**：文字、箭头、矩形、画笔四种标注，支持撤销 / 重做；裁剪可锁定比例或直接输入像素尺寸。
@@ -48,8 +48,8 @@
 | HEIC / HEIF / JXL / JXR | 系统解码器 | Windows 用 WIC（依赖已安装的编解码扩展）；macOS 用 ImageIO（JXL 需 macOS 14+，不支持 JXR） |
 
 | 视频：MP4 MOV WebM MKV AVI WMV FLV TS MPG 3GP … | WebView 播放 | 浏览器能解码的编码（H.264、VP8/VP9、AV1 + AAC、Opus、MP3）可直接播放；HEVC、ProRes、MPEG-2、WMV 等暂不支持播放，计划通过内置 FFmpeg 转码 |
-| 音频：MP3 AAC M4A WAV FLAC OGG Opus WMA APE AIFF … | WebView 播放 | 显示内嵌专辑封面（`lofty` 读取）；不能直接解码的编码同上 |
-| 文本与代码：TXT MD JSON YAML CSV XML HTML CSS JS TS PY RS GO … | 只读查看 | 自动识别 UTF-8 / UTF-16 / GBK 等编码，最多读取 2 MB；highlight.js 语法高亮；Markdown 经 marked 渲染并用 DOMPurify 净化 |
+| 音频：MP3 AAC M4A M4B WAV FLAC OGG Opus WMA APE AIFF … | WebView 播放 | 自绘播放器与实时频谱（Web Audio）；缩略图显示内嵌专辑封面（`lofty` 读取）；不能直接解码的编码同上 |
+| 文本与代码：TXT MD LRC SRT VTT ASS CUBE XMP JSON YAML CSV XML HTML CSS JS TS PY RS GO … | 只读查看 | 自动识别 UTF-8 / UTF-16 / GBK 等编码，最多读取 2 MB；highlight.js 语法高亮；Markdown 经 marked 渲染并用 DOMPurify 净化 |
 | 字体：TTF OTF TTC OTC WOFF WOFF2 | 字体样张 | 显示字族、字型、字形数、是否含中文与多字号样张（可编辑样张文字） |
 
 界面左上角的「内嵌预览」标识表示显示的是设计软件保存的预览图，而非完整渲染；鼠标悬停可看到原因（如 AI 未勾选「创建 PDF 兼容文件」、CDR 矢量为私有格式）。

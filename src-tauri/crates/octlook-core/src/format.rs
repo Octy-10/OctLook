@@ -53,6 +53,7 @@ pub enum Format {
 /// Single source of truth for supported extensions: (extension, family).
 const TABLE: &[(&str, Format)] = &[
     ("jpg", Format::Native("JPEG")), ("jpeg", Format::Native("JPEG")), ("jfif", Format::Native("JPEG")),
+    ("jpe", Format::Native("JPEG")), ("jif", Format::Native("JPEG")), ("jfi", Format::Native("JPEG")),
     ("png", Format::Native("PNG")), ("apng", Format::Native("APNG")), ("gif", Format::Native("GIF")),
     ("webp", Format::Native("WebP")), ("avif", Format::Native("AVIF")), ("bmp", Format::Native("BMP")),
     ("ico", Format::Native("ICO")), ("svg", Format::Svg), ("svgz", Format::Svg), ("icns", Format::Icns),
@@ -83,12 +84,15 @@ const TABLE: &[(&str, Format)] = &[
     ("mpeg", Format::Video("MPEG")), ("vob", Format::Video("DVD")), ("3gp", Format::Video("3GP")),
     ("ogv", Format::Video("Ogg Video")), ("rm", Format::Video("RealMedia")), ("rmvb", Format::Video("RealMedia")),
     ("mp3", Format::Audio("MP3")), ("aac", Format::Audio("AAC")), ("m4a", Format::Audio("M4A")), ("wav", Format::Audio("WAV")),
-    ("flac", Format::Audio("FLAC")), ("ogg", Format::Audio("Ogg")), ("oga", Format::Audio("Ogg")),
+    ("m4b", Format::Audio("M4B 有声书")), ("weba", Format::Audio("WebM Audio")), ("flac", Format::Audio("FLAC")), ("ogg", Format::Audio("Ogg")), ("oga", Format::Audio("Ogg")),
     ("opus", Format::Audio("Opus")), ("wma", Format::Audio("WMA")), ("ape", Format::Audio("APE")), ("aif", Format::Audio("AIFF")),
     ("aiff", Format::Audio("AIFF")), ("ac3", Format::Audio("AC-3")), ("dts", Format::Audio("DTS")), ("amr", Format::Audio("AMR")),
     ("mka", Format::Audio("Matroska Audio")),
     // Text and source code ("ts" may also be an MPEG transport stream: see `from_extension`).
     ("txt", Format::Text("纯文本")), ("log", Format::Text("日志")), ("md", Format::Text("Markdown")),
+    ("lrc", Format::Text("LRC 歌词")), ("srt", Format::Text("SRT 字幕")), ("vtt", Format::Text("WebVTT 字幕")),
+    ("ass", Format::Text("ASS 字幕")), ("ssa", Format::Text("SSA 字幕")),
+    ("cube", Format::Text("LUT")), ("3dl", Format::Text("LUT")), ("xmp", Format::Text("XMP")),
     ("markdown", Format::Text("Markdown")), ("csv", Format::Text("CSV")), ("tsv", Format::Text("TSV")),
     ("json", Format::Text("JSON")), ("jsonc", Format::Text("JSON")), ("yaml", Format::Text("YAML")),
     ("yml", Format::Text("YAML")), ("toml", Format::Text("TOML")), ("ini", Format::Text("INI")), ("cfg", Format::Text("配置")),

@@ -19,7 +19,7 @@ export type ImageSource =
 /** Everything else gets a read-only viewer of its own. */
 export type DocumentSource =
   | (Common & { kind: "video"; url: string })
-  | (Common & { kind: "audio"; url: string; cover: string | null })
+  | (Common & { kind: "audio"; url: string })
   | (Common & { kind: "text"; file: TextFile })
   | (Common & { kind: "font"; family: string; info: FontInfo | null });
 
@@ -50,26 +50,12 @@ async function decodedImage(url: string, meta: DecodeMeta, dispose: () => void):
     : { kind: "image", url, width, height, meta, dispose };
 }
 
-/** Album art, when the file embeds any. */
-const audioCover = (path: string) =>
-  api.thumbnail(path, 600).then(
-    (frame) => (frame.header.kind === "encoded" ? frameUrl(frame) : null),
-    () => null,
-  );
-
 function nativeSource(path: string, meta: DecodeMeta): Promise<Source> {
   const none = () => {};
   switch (meta.category) {
     case "video":
-      return Promise.resolve({ kind: "video", url: assetUrl(path), meta, dispose: none });
     case "audio":
-      return audioCover(path).then((cover) => ({
-        kind: "audio",
-        url: assetUrl(path),
-        cover,
-        meta,
-        dispose: () => cover && URL.revokeObjectURL(cover),
-      }));
+      return Promise.resolve({ kind: meta.category, url: assetUrl(path), meta, dispose: none });
     case "text":
       return api.readText(path).then((file) => ({ kind: "text", file, meta, dispose: none }));
     case "font":

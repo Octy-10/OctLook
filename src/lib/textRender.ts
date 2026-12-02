@@ -9,11 +9,15 @@ const HIGHLIGHT_LIMIT = 512 << 10;
 
 const escape = (text: string) => text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 
+/** Extensions highlight.js doesn't know, written in a language it does. */
+const ALIASES: Record<string, string> = { xmp: "xml", ass: "ini", ssa: "ini" };
+
 /** Syntax-highlighted HTML for `text`, the language picked from the file extension. */
 export async function highlight(text: string, extension: string): Promise<string> {
   if (text.length > HIGHLIGHT_LIMIT) return escape(text);
   const { default: hljs } = await import("highlight.js/lib/common");
-  const language = hljs.getLanguage(extension) ? extension : null;
+  const name = ALIASES[extension.toLowerCase()] ?? extension;
+  const language = hljs.getLanguage(name) ? name : null;
   // highlight.js escapes the source itself.
   return language ? hljs.highlight(text, { language }).value : escape(text);
 }

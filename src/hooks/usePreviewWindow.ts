@@ -10,7 +10,7 @@ import { useLibrary } from "../store/library";
 import type { SourceState } from "./useSource";
 
 /** Window content for files without a size of their own (CSS px). */
-const SIZES = { audio: [480, 480], text: [820, 900], font: [960, 680], none: [560, 360] } as const;
+const SIZES = { audio: [480, 104], text: [820, 900], font: [960, 680], none: [560, 360] } as const;
 
 /** Whether this window was pinned: it then keeps its file instead of following Explorer. */
 export const usePinned = create(() => ({ pinned: false }));

@@ -47,47 +47,79 @@
   object-fit: contain;
   outline: none;
 }
+/* Fills the stage: the spectrum takes the free space, the controls stay at the bottom. */
 .audio {
-  margin: auto;
-  width: min(420px, calc(100% - 48px));
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  gap: 10px;
+  padding: 14px 20px 16px;
 }
-.cover {
-  width: 168px;
-  aspect-ratio: 1;
+.audioRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.audioPlay {
+  flex: none;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
-  border-radius: var(--radius-l);
-  background: linear-gradient(135deg, var(--accent-soft), transparent), var(--bg-raised);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--accent);
-  overflow: hidden;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  transition: transform var(--dur) var(--ease), filter var(--dur) var(--ease);
 }
-.cover img {
+.audioPlay:hover {
+  filter: brightness(1.1);
+}
+.audioPlay:active {
+  transform: scale(0.92);
+}
+.audioPlay > svg[class*="play"] {
+  margin-left: 2px; /* optical centre of the triangle */
+}
+/* Live spectrum, drawn by useAudioSpectrum in this colour. */
+.spectrum {
+  /* Sized by the free space alone, never by its own pixels (which would grow it frame by frame). */
+  flex: 1 1 0;
+  display: block;
+  min-height: 32px;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  color: var(--accent);
 }
-.audio h2 {
-  margin: 20px 0 4px;
-  max-width: 100%;
-  font-size: 15px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.audioTime {
+  flex: none;
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.audio p {
-  margin: 0 0 18px;
-  color: var(--text-3);
-  font-size: 12px;
+/* A thin line, thicker under the pointer; the box around it is the hit area. */
+.progress {
+  flex: 1;
+  min-width: 0;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 3px no-repeat;
+  transition: background-size var(--dur) var(--ease);
 }
-.audio audio {
-  width: 100%;
-  outline: none;
+.progress > div {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: height var(--dur) var(--ease);
+}
+.progress:hover {
+  background-size: 100% 5px;
+}
+.progress:hover > div {
+  height: 5px;
 }
 
 /* Text & code */

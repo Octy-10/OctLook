@@ -43,8 +43,9 @@ const OPEN: &str = "quicklook:open";
 const FOLLOW: Duration = Duration::from_millis(150);
 /// The preview never grows past this share of the monitor's work area.
 const MAX_SHARE: f64 = 0.8;
-/// Nor shrinks below this (logical px), so tiny icons still get usable chrome.
-const MIN_SIZE: (f64, f64) = (360.0, 240.0);
+/// Nor shrinks below this (logical px), so tiny icons still get usable chrome;
+/// low enough for the audio player's strip.
+const MIN_SIZE: (f64, f64) = (360.0, 130.0);
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
 /// The number of the current Space preview window.
@@ -302,6 +303,6 @@ mod tests {
 
     #[test]
     fn tiny_files_get_a_usable_window() {
-        assert_eq!(fit((16.0, 16.0), 2.0, (3840, 2080)), (720, 480));
+        assert_eq!(fit((16.0, 16.0), 2.0, (3840, 2080)), (720, 260));
     }
 }
