@@ -50,6 +50,8 @@ pub fn run() {
             commands::list_folder,
             commands::file_info,
             commands::read_text,
+            commands::text_index,
+            commands::read_text_lines,
             commands::font_info,
             commands::default_app,
             commands::open_with_default,

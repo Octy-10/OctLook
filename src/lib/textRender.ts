@@ -7,19 +7,38 @@
 /** Above this size highlighting costs more than it helps: shown as plain text. */
 const HIGHLIGHT_LIMIT = 512 << 10;
 
-const escape = (text: string) => text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
-
 /** Extensions highlight.js doesn't know, written in a language it does. */
 const ALIASES: Record<string, string> = { xmp: "xml", ass: "ini", ssa: "ini" };
 
-/** Syntax-highlighted HTML for `text`, the language picked from the file extension. */
-export async function highlight(text: string, extension: string): Promise<string> {
-  if (text.length > HIGHLIGHT_LIMIT) return escape(text);
+/** Syntax-highlighted HTML for each line of `text`, the language picked from the file extension; null to show it plain. */
+export async function highlightLines(text: string, extension: string): Promise<string[] | null> {
+  if (text.length > HIGHLIGHT_LIMIT) return null;
   const { default: hljs } = await import("highlight.js/lib/common");
   const name = ALIASES[extension.toLowerCase()] ?? extension;
-  const language = hljs.getLanguage(name) ? name : null;
   // highlight.js escapes the source itself.
-  return language ? hljs.highlight(text, { language }).value : escape(text);
+  return hljs.getLanguage(name) ? splitLines(hljs.highlight(text, { language: name }).value) : null;
+}
+
+/** Highlighted HTML cut at its line breaks, each line closing the spans still open and the next reopening them. */
+function splitLines(html: string): string[] {
+  const lines: string[] = [];
+  const open: string[] = [];
+  let line = "";
+  let last = 0;
+  for (const { 0: tag, index } of html.matchAll(/<span[^>]*>|<\/span>|\n/g)) {
+    line += html.slice(last, index);
+    last = index + tag.length;
+    if (tag === "\n") {
+      lines.push(line + "</span>".repeat(open.length));
+      line = open.join("");
+    } else {
+      if (tag === "</span>") open.pop();
+      else open.push(tag);
+      line += tag;
+    }
+  }
+  lines.push(line + html.slice(last));
+  return lines;
 }
 
 let purifier: Promise<typeof import("dompurify").default> | null = null;

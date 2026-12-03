@@ -47,11 +47,22 @@ export interface DefaultApp {
   icon: number[];
 }
 
-export interface TextFile {
-  text: string;
+/** Where each page of a text file's lines starts (see `text::TextIndex`). */
+export interface TextIndex {
   encoding: string;
-  /** Only the first 2 MB were read. */
-  truncated: boolean;
+  size: number;
+  lines: number;
+  pageLines: number;
+  /** Byte offset of line `pageLines × n`, for every page n. */
+  pages: number[];
+  /** Characters in the longest line as shown, roughly. */
+  longest: number;
+}
+
+export interface TextLines {
+  lines: string[];
+  /** Some line was cut short, being too long to lay out. */
+  clipped: boolean;
 }
 
 export interface FontInfo {
@@ -95,8 +106,12 @@ export const api = {
   thumbnail: (path: string, size: number) => invoke<ArrayBuffer>("thumbnail", { path, size }).then(parseFrame),
   listFolder: (path: string) => invoke<Listing>("list_folder", { path }),
   fileInfo: (path: string) => invoke<FileInfo>("file_info", { path }),
-  /** Up to `limit` bytes (2 MB at most) of a text file. */
-  readText: (path: string, limit?: number) => invoke<TextFile>("read_text", { path, limit }),
+  /** The first `limit` bytes of a text file, decoded. */
+  readText: (path: string, limit: number) => invoke<string>("read_text", { path, limit }),
+  textIndex: (path: string) => invoke<TextIndex>("text_index", { path }),
+  /** The lines between two line starts of a `textIndex`. */
+  readTextLines: (path: string, start: number, end: number, encoding: string) =>
+    invoke<TextLines>("read_text_lines", { path, start, end, encoding }),
   fontInfo: (path: string) => invoke<FontInfo>("font_info", { path }),
   defaultApp: (path: string) => invoke<DefaultApp | null>("default_app", { path }),
   /** Opens `path` in the app `app` (an id from `openWithApps`), or else in its default one. */

@@ -90,7 +90,7 @@ export const videoThumb = (path: string, size: number) =>
 
 /** The file's opening lines on a page, like a document icon that shows its content. */
 export async function textThumb(path: string, size: number): Promise<string> {
-  const { text } = await api.readText(path, 4096);
+  const text = await api.readText(path, 4096);
   const { canvas, ctx } = page(size);
   const pad = size * 0.09;
   const fontSize = size / 12;

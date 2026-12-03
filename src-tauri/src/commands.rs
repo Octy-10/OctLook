@@ -61,8 +61,20 @@ pub async fn list_folder(path: PathBuf) -> Result<folder::Listing> {
 }
 
 #[tauri::command]
-pub async fn read_text(path: PathBuf, limit: Option<usize>) -> Result<text::TextFile> {
-    blocking(move || Ok(text::read(&path, limit)?)).await
+pub async fn read_text(path: PathBuf, limit: usize) -> Result<String> {
+    blocking(move || Ok(text::head(&path, limit)?)).await
+}
+
+/// Where each page of a text file's lines starts, for the viewer to read it a page at a time.
+#[tauri::command]
+pub async fn text_index(path: PathBuf) -> Result<text::TextIndex> {
+    blocking(move || Ok(text::index(&path)?)).await
+}
+
+/// The lines between two line starts of a `text_index`.
+#[tauri::command]
+pub async fn read_text_lines(path: PathBuf, start: u64, end: u64, encoding: String) -> Result<text::Lines> {
+    blocking(move || Ok(text::read_lines(&path, start, end, &encoding)?)).await
 }
 
 #[tauri::command]

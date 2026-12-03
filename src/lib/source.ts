@@ -1,7 +1,7 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
 import { loadFont } from "./font";
-import { api, assetUrl, frameUrl, type DecodeMeta, type FontInfo, type Frame, type TextFile } from "./ipc";
+import { api, assetUrl, frameUrl, type DecodeMeta, type FontInfo, type Frame, type TextIndex } from "./ipc";
 import { openPdfLazy } from "./pdf";
 
 interface Common {
@@ -20,7 +20,7 @@ export type ImageSource =
 export type DocumentSource =
   | (Common & { kind: "video"; url: string })
   | (Common & { kind: "audio"; url: string })
-  | (Common & { kind: "text"; file: TextFile })
+  | (Common & { kind: "text"; index: TextIndex })
   | (Common & { kind: "font"; family: string; info: FontInfo | null });
 
 export type Source = ImageSource | DocumentSource;
@@ -57,7 +57,7 @@ function nativeSource(path: string, meta: DecodeMeta): Promise<Source> {
     case "audio":
       return Promise.resolve({ kind: meta.category, url: assetUrl(path), meta, dispose: none });
     case "text":
-      return api.readText(path).then((file) => ({ kind: "text", file, meta, dispose: none }));
+      return api.textIndex(path).then((index) => ({ kind: "text", index, meta, dispose: none }));
     case "font":
       return loadFont(path).then(({ family, info, release }) => ({ kind: "font", family, info, meta, dispose: release }));
     case "image":

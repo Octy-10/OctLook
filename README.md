@@ -49,7 +49,7 @@
 
 | 视频：MP4 MOV WebM MKV AVI WMV FLV TS MPG 3GP … | WebView 播放 | 浏览器能解码的编码（H.264、VP8/VP9、AV1 + AAC、Opus、MP3）可直接播放；HEVC、ProRes、MPEG-2、WMV 等暂不支持播放，计划通过内置 FFmpeg 转码 |
 | 音频：MP3 AAC M4A M4B WAV FLAC OGG Opus WMA APE AIFF … | WebView 播放 | 自绘播放器与实时频谱（Web Audio）；缩略图显示内嵌专辑封面（`lofty` 读取）；不能直接解码的编码同上 |
-| 文本与代码：TXT MD LRC SRT VTT ASS CUBE XMP JSON YAML CSV XML HTML CSS JS TS PY RS GO … | 只读查看 | 自动识别 UTF-8 / UTF-16 / GBK 等编码，最多读取 2 MB；highlight.js 语法高亮；Markdown 经 marked 渲染并用 DOMPurify 净化 |
+| 文本与代码：TXT MD LRC SRT VTT ASS CUBE XMP JSON YAML CSV XML HTML CSS JS TS PY RS GO … | 只读查看 | 自动识别 UTF-8 / UTF-16 / GBK 等编码；不限大小，按行索引、只渲染可见行，超长行截断显示；512 KB 以内 highlight.js 语法高亮；Markdown 经 marked 渲染并用 DOMPurify 净化；HTML 在沙盒中按网页显示 |
 | 字体：TTF OTF TTC OTC WOFF WOFF2 | 字体样张 | 显示字族、字型、字形数、是否含中文与多字号样张（可编辑样张文字） |
 
 界面左上角的「内嵌预览」标识表示显示的是设计软件保存的预览图，而非完整渲染；鼠标悬停可看到原因（如 AI 未勾选「创建 PDF 兼容文件」、CDR 矢量为私有格式）。

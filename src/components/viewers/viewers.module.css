@@ -151,29 +151,49 @@
 .toggle:hover {
   background: var(--hover);
 }
+/* Virtualised lines (LineView): only those in view are in the page. */
 .code {
+  position: relative;
   flex: 1;
   min-height: 0;
-  display: flex;
   overflow: auto;
+  font: 12.5px var(--mono);
+  tab-size: 4;
   user-select: text;
 }
-.code pre {
-  margin: 0;
-  padding: 14px 16px;
-  font: 12.5px/1.6 var(--mono);
-  tab-size: 4;
+.code > div {
+  position: relative;
+}
+.rows {
+  position: absolute;
+  left: 0;
+  min-width: 100%;
+}
+.row {
+  display: flex;
+  height: 20px;
+  line-height: 20px;
   white-space: pre;
 }
-.code .gutter {
+.num {
   position: sticky;
   left: 0;
-  padding-right: 12px;
+  flex: none;
+  box-sizing: content-box;
+  padding: 0 12px 0 16px;
+  margin-right: 16px;
   text-align: right;
   color: var(--text-3);
   background: var(--bg);
   border-right: 1px solid var(--line);
   user-select: none;
+}
+/* A rendered HTML page, on white as a browser would show it. */
+.page {
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  background: #fff;
 }
 .markdown {
   flex: 1;
