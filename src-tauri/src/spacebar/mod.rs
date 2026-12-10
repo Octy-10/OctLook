@@ -27,8 +27,8 @@ use windows::Win32::{
     UI::{
         HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI},
         WindowsAndMessaging::{
-            GetClassNameW, GetForegroundWindow, SetForegroundWindow, SetWindowPos, ShowWindow, HWND_TOPMOST, SWP_NOACTIVATE,
-            SWP_SHOWWINDOW, SW_HIDE,
+            GetClassNameW, GetForegroundWindow, IsWindowVisible, IsZoomed, SetForegroundWindow, SetWindowPos, ShowWindow,
+            HWND_TOPMOST, SWP_NOACTIVATE, SWP_SHOWWINDOW, SW_HIDE, SW_SHOWNOACTIVATE,
         },
     },
 };
@@ -148,6 +148,11 @@ pub fn on_focus(window: &tauri::Window) {
 
 /// Sizes the preview to `width` × `height` logical px (the file's own size,
 /// scaled down to fit the anchor's monitor) and shows it without activating it.
+///
+/// Maximized (double-clicking its title), an open preview stays so for the next
+/// files; opened anew, it is restored first. Sized while still maximized, a
+/// borderless window keeps its page on the whole work area, its title bar above
+/// the window's top edge.
 pub fn present(window: &WebviewWindow, width: f64, height: f64) -> Result<()> {
     if !VISIBLE.load(Ordering::Relaxed) || window.label() != label() {
         return Ok(()); // closed (or pinned) while the file was loading
@@ -156,6 +161,12 @@ pub fn present(window: &WebviewWindow, width: f64, height: f64) -> Result<()> {
     let anchor = HWND(ANCHOR.load(Ordering::Relaxed) as _);
     // SAFETY: plain Win32 queries and a reposition of our own window; out-params are sized locals.
     unsafe {
+        if IsZoomed(hwnd).as_bool() {
+            if IsWindowVisible(hwnd).as_bool() {
+                return Ok(());
+            }
+            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE); // restores, taking no focus
+        }
         let monitor = MonitorFromWindow(anchor, MONITOR_DEFAULTTONEAREST);
         let mut info = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
         let _ = GetMonitorInfoW(monitor, &mut info);

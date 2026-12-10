@@ -75,13 +75,22 @@ export function TitleBar({ maximized }: { maximized: boolean }) {
   );
 }
 
-function WindowButtons({ maximized }: { maximized: boolean }) {
+/** The drawn caption glyphs, shared with the preview windows' title bar. */
+/** On a pixel row of its own: at y = 5 the 1 px line straddled two rows, dimmed to half. */
+const MINIMIZE = "M1 5.5h8";
+export const CLOSE = "M1 1l8 8M9 1L1 9";
+export const Glyph = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 10 10">
+    <path d={d} />
+  </svg>
+);
+
+/** Minimize, maximize and close: the main window's, and a pinned preview's. */
+export function WindowButtons({ maximized }: { maximized: boolean }) {
   return (
     <>
       <button aria-label="最小化" onClick={() => win.minimize()}>
-        <svg viewBox="0 0 10 10">
-          <path d="M1 5h8" />
-        </svg>
+        <Glyph d={MINIMIZE} />
       </button>
       <button aria-label={maximized ? "还原" : "最大化"} onClick={() => win.toggleMaximize()}>
         <svg viewBox="0 0 10 10">
@@ -89,9 +98,7 @@ function WindowButtons({ maximized }: { maximized: boolean }) {
         </svg>
       </button>
       <button aria-label="关闭" className={styles.close} onClick={() => win.close()}>
-        <svg viewBox="0 0 10 10">
-          <path d="M1 1l8 8M9 1L1 9" />
-        </svg>
+        <Glyph d={CLOSE} />
       </button>
     </>
   );

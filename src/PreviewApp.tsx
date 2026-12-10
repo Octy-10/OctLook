@@ -3,11 +3,12 @@ import { Pin } from "lucide-react";
 
 import { PreviewContextMenu, useContextMenu } from "./components/chrome/ContextMenu";
 import { OpenElsewhere } from "./components/chrome/OpenElsewhere";
+import { CLOSE, Glyph, WindowButtons } from "./components/chrome/TitleBar";
 import bar from "./components/chrome/TitleBar.module.css";
 import { Logo } from "./components/Logo";
 import { Toaster } from "./components/Overlays";
 import { SourceStage } from "./components/viewers/SourceStage";
-import { useTheme } from "./hooks/useAppBindings";
+import { useTheme, useWindowFlags } from "./hooks/useAppBindings";
 import { closePreview, usePinned, usePreviewWindow } from "./hooks/usePreviewWindow";
 import { useSource } from "./hooks/useSource";
 import { api } from "./lib/ipc";
@@ -26,6 +27,7 @@ export function PreviewApp() {
   usePreviewWindow(state, header);
   const entry = useCurrentEntry();
   const pinned = usePinned((s) => s.pinned);
+  const { maximized } = useWindowFlags();
   if (!entry) return null;
   // The preview stays on top: once another app took the file, it steps aside (unless pinned).
   const leave = () => !pinned && closePreview();
@@ -52,22 +54,25 @@ export function PreviewApp() {
         </div>
         <div className={bar.caption}>
           <OpenElsewhere path={entry.path} icon={CAPTION_ICON} onOpened={leave} />
-          {!pinned && (
-            <button
-              aria-label="钉住"
-              data-tip="钉住：留在屏幕上，空格继续预览其他文件"
-              data-tip-side="bottom"
-              data-tip-align="end"
-              onClick={() => void api.quicklookPin()}
-            >
-              <Pin {...CAPTION_ICON} />
-            </button>
+          {pinned ? (
+            // Pinned, it is an ordinary window: in the taskbar, its own size.
+            <WindowButtons maximized={maximized} />
+          ) : (
+            <>
+              <button
+                aria-label="钉住"
+                data-tip="钉住：留在屏幕上，空格继续预览其他文件"
+                data-tip-side="bottom"
+                data-tip-align="end"
+                onClick={() => void api.quicklookPin()}
+              >
+                <Pin {...CAPTION_ICON} />
+              </button>
+              <button aria-label="关闭" className={bar.close} onClick={closePreview}>
+                <Glyph d={CLOSE} />
+              </button>
+            </>
           )}
-          <button aria-label="关闭" className={bar.close} onClick={closePreview}>
-            <svg viewBox="0 0 10 10">
-              <path d="M1 1l8 8M9 1L1 9" />
-            </svg>
-          </button>
         </div>
       </header>
       {/* Any kind of file (video, text…) offers the menu here, not only images. */}
