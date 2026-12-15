@@ -1,6 +1,7 @@
 import type { DocumentSource } from "../../lib/source";
 import { StageError } from "../stage/overlays";
 import stage from "../stage/Stage.module.css";
+import { DocxView } from "./DocxView";
 import { FontView } from "./FontView";
 import { MediaView } from "./MediaView";
 import { TextView } from "./TextView";
@@ -23,6 +24,8 @@ export function DocumentStage({ source, loading, error }: Props) {
         return <TextView source={source} />;
       case "font":
         return <FontView source={source} />;
+      case "document":
+        return <DocxView source={source} />;
     }
   })();
   return (

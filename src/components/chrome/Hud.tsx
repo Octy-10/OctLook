@@ -21,6 +21,9 @@ import styles from "./Hud.module.css";
 
 const ICON = { size: 16, strokeWidth: 1.75 };
 
+/** How long the pointer rests before the capsule fades out. */
+export const HUD_IDLE_MS = 1400;
+
 function Tool(props: { label: string; tip?: string; onClick(): void; active?: boolean; disabled?: boolean; children: ReactNode }) {
   return (
     <button
@@ -45,27 +48,18 @@ const Divider = () => <span className={styles.divider} />;
 export function Hud({ source, hidden }: { source: Source | null; hidden: boolean }) {
   // Narrow selectors: the capsule must not re-render on every pan frame.
   const turned = useViewState((s) => s.view.rotation !== 0 || s.view.flipX || s.view.flipY);
-  const page = useViewState((s) => s.page);
+  const pages = useViewState((s) => s.pages);
   const picker = useViewState((s) => s.picker);
   const panel = useViewState((s) => s.panel);
-  const { toggle, togglePanel, setPage } = useViewState.getState();
+  const { toggle, togglePanel } = useViewState.getState();
   const cropping = useEditState((s) => s.draft !== null);
   const annotating = useEditState((s) => s.tool !== null);
   const edited = useEditState((s) => s.crop !== null || s.annotations.length > 0 || !isNeutral(s.adjust)) || turned;
-  const pages = source?.kind === "pdf" ? source.pages : 1;
-  // Never fades out from under a pointer resting on it.
-  const [hovered, setHovered] = useState(false);
   // Only images have tools: no empty capsule over video, text or fonts.
   if (!isImage(source)) return null;
 
   return (
-    <div
-      className={styles.hud}
-      data-hidden={(hidden && !hovered) || undefined}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onPointerDown={(e) => e.stopPropagation()}
-    >
+    <Capsule hidden={hidden}>
       <Tool label="裁剪" tip="裁剪  X" onClick={editActions.toggleCrop} active={cropping}>
         <Crop {...ICON} />
       </Tool>
@@ -89,21 +83,61 @@ export function Hud({ source, hidden }: { source: Source | null; hidden: boolean
       {pages > 1 && (
         <>
           <Divider />
-          <Tool label="上一页" tip="上一页  ↑" onClick={() => setPage(page - 1)} disabled={page <= 1}>
-            <ChevronUp {...ICON} />
-          </Tool>
-          <span className={styles.pages}>
-            {Math.min(page, pages)} / {pages}
-          </span>
-          <Tool label="下一页" tip="下一页  ↓" onClick={() => setPage(page + 1)} disabled={page >= pages}>
-            <ChevronDown {...ICON} />
-          </Tool>
+          <Pager />
         </>
       )}
       <Divider />
       <Tool label="另存为" tip="另存为  Ctrl S" onClick={editActions.export}>
         <Save {...ICON} />
       </Tool>
+    </Capsule>
+  );
+}
+
+/** Only the pager, for a preview window's multi-page PDF: a preview has no editing tools. */
+export function PageHud({ hidden }: { hidden: boolean }) {
+  const pages = useViewState((s) => s.pages);
+  return (
+    pages > 1 && (
+      <Capsule hidden={hidden}>
+        <Pager />
+      </Capsule>
+    )
+  );
+}
+
+/** The floating capsule; it never fades out from under a pointer resting on it. */
+function Capsule({ hidden, children }: { hidden: boolean; children: ReactNode }) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <div
+      className={styles.hud}
+      data-hidden={(hidden && !hovered) || undefined}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      {children}
     </div>
+  );
+}
+
+/** Previous page, "n / total", next page. */
+function Pager() {
+  const page = useViewState((s) => s.page);
+  const pages = useViewState((s) => s.pages);
+  const { setPage } = useViewState.getState();
+  return (
+    <>
+      <Tool label="上一页" tip="上一页  ↑" onClick={() => setPage(page - 1)} disabled={page <= 1}>
+        <ChevronUp {...ICON} />
+      </Tool>
+      <span className={styles.pages}>
+        {page} / {pages}
+      </span>
+      <Tool label="下一页" tip="下一页  ↓" onClick={() => setPage(page + 1)} disabled={page >= pages}>
+        <ChevronDown {...ICON} />
+      </Tool>
+    </>
   );
 }

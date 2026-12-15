@@ -25,7 +25,7 @@ export interface FileInfo {
 }
 
 /** How a file is presented (see `format::Category`): images get the editing stage, the rest their own viewers. */
-export type Category = "image" | "video" | "audio" | "text" | "font";
+export type Category = "image" | "video" | "audio" | "text" | "font" | "document";
 
 /** Metadata describing how a file was decoded (see `src-tauri/src/decode`). */
 export interface DecodeMeta {

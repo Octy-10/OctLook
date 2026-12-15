@@ -11,7 +11,7 @@
 
 # OctLook
 
-专为设计师打造的极简无广告文件预览工具：PSD、AI、CDR、EPS、Sketch 等设计文件秒开，图片、视频、音频、文本代码与字体也一并预览；资源管理器直接显示设计文件缩略图，选中文件按空格即可快速预览（Windows）。Tauri 2（Rust）+ React 19 + TypeScript，支持 Windows 与 macOS。
+专为设计师打造的极简无广告文件预览工具：PSD、AI、CDR、EPS、Sketch 等设计文件秒开，图片、视频、音频、文本代码、Word 文档与字体也一并预览；资源管理器直接显示设计文件缩略图，选中文件按空格即可快速预览（Windows）。Tauri 2（Rust）+ React 19 + TypeScript，支持 Windows 与 macOS。
 
 作者：[十月](https://github.com/Octy-10)
 
@@ -23,7 +23,7 @@
 
 - **设计文件秒开**：PSD / PSB 由 Rust 自研解析（含 16/32 bit、CMYK、Lab），AI / PDF 矢量渲染放大不糊，CDR、Sketch、XD、Figma、Affinity 等读取内嵌预览，相机 RAW 与 HEIC 也能直接看。
 - **空格预览**（Windows）：在资源管理器或桌面选中文件按空格，弹出按原始比例显示的预览窗，方向键切换文件时预览跟随，再按空格或 Esc 关闭；预览窗不抢焦点。
-- **多种格式一站预览**：视频、音频（实时频谱，长条小窗）、文本与代码（自动识别 GBK 等编码，语法高亮，Markdown 渲染）、字体（多字号样张）都能直接预览；设计文件、PDF、代码等还能一键用电脑上更专业的软件（如 Photoshop、VS Code）打开。
+- **多种格式一站预览**：视频、音频（实时频谱，长条小窗）、文本与代码（自动识别 GBK 等编码，语法高亮，Markdown 渲染）、字体（多字号样张）、Word 文档（按页排版）都能直接预览；设计文件、PDF、代码等还能一键用电脑上更专业的软件（如 Photoshop、VS Code）打开。
 - **系统级缩略图**（Windows）：安装后资源管理器直接显示 PSD、AI、EPS、SVG、CDR 等文件的缩略图，并带与官方软件配色一致的格式角标，不用再逐个打开确认。
 - **离线文字识别**：内置 PaddleOCR PP-OCRv5 轻量模型，一键提取简繁中文、英文、日文，竖排与倾斜文字也能识别；全程本地运行，不上传任何图片。
 - **随手标注与裁剪**：文字、箭头、矩形、画笔四种标注，支持撤销 / 重做；裁剪可锁定比例或直接输入像素尺寸。
@@ -34,7 +34,7 @@
 
 | 格式 | 方式 | 说明 |
 | --- | --- | --- |
-| JPG PNG GIF WebP AVIF BMP ICO SVG | WebView 原生解码 | 零拷贝、支持动图、自动 EXIF 方向；SVGZ 先解压再按 SVG 显示 |
+| JPG PNG GIF WebP AVIF BMP ICO SVG | WebView 原生解码 | 零拷贝、支持动图、自动 EXIF 方向；SVGZ 先解压再按 SVG 显示；含 SMIL 或 CSS 动画的 SVG 直接播放（不执行脚本） |
 | PSD / PSB / PSDT | Rust 自研合成图解析 | 1/8/16/32 bit；RGB/CMYK/灰度/索引/Lab；RLE/ZIP；透明通道。需保存时开启「最大兼容」，否则回退内嵌缩略图 |
 | AI / AIT（PDF 兼容）/ PDF | pdf.js 矢量渲染 | 放大时按分辨率档位重绘，始终清晰；多页翻页 |
 | EPS / PS | Ghostscript 转 PDF 后矢量渲染 | 内置 Ghostscript（AGPL-3.0），无需另装；资源管理器缩略图使用文件内嵌预览 |
@@ -51,6 +51,7 @@
 | 音频：MP3 AAC M4A M4B WAV FLAC OGG Opus WMA APE AIFF … | WebView 播放 | 自绘播放器与实时频谱（Web Audio）；缩略图显示内嵌专辑封面（`lofty` 读取）；不能直接解码的编码同上 |
 | 文本与代码：TXT MD LRC SRT VTT ASS CUBE XMP JSON YAML CSV XML HTML CSS JS TS PY RS GO … | 只读查看 | 自动识别 UTF-8 / UTF-16 / GBK 等编码；不限大小，按行索引、只渲染可见行，超长行截断显示；512 KB 以内 highlight.js 语法高亮；Markdown 经 marked 渲染并用 DOMPurify 净化；HTML 在沙盒中按网页显示 |
 | 字体：TTF OTF TTC OTC WOFF WOFF2 | 字体样张 | 显示字族、字型、字形数、是否含中文与多字号样张（可编辑样张文字） |
+| Word 文档：DOCX DOCM DOTX | 只读查看 | docx-preview 按页排版（文字、表格、图片、页眉页脚），窗口较窄时整页缩小；设有打开密码或被加密软件保护的文档提示用 Word / WPS 打开。暂不支持 DOC、WPS 格式 |
 
 界面左上角的「内嵌预览」标识表示显示的是设计软件保存的预览图，而非完整渲染；鼠标悬停可看到原因（如 AI 未勾选「创建 PDF 兼容文件」、CDR 矢量为私有格式）。
 
@@ -82,7 +83,7 @@
 
 在资源管理器文件列表或桌面上选中文件，按空格即可预览，体验类似 macOS 访达的快速查看。
 
-- 预览窗按文件原始尺寸显示，超过屏幕时等比缩小到工作区约 80%，居中于资源管理器所在的显示器；音频、文本、字体使用固定的默认尺寸。
+- 预览窗按文件原始尺寸显示，超过屏幕时等比缩小到工作区约 80%，居中于资源管理器所在的显示器；音频、文本、字体、Word 文档使用固定的默认尺寸。多页 PDF 在底部显示翻页条，点进预览窗后也可用 ↑ ↓ 翻页。
 - 预览窗不抢焦点：方向键、鼠标在资源管理器里切换选中项时，预览自动跟随；再按空格、Esc 或点预览窗的关闭按钮才会关闭，切换到其他程序时预览保留。
 - 预览窗标题栏：单击左上角的 OctLook 标志在完整窗口中打开；右上角可用推荐软件打开或「钉住」。右键可复制文件路径、在资源管理器中显示，或从「打开方式」中选择其他软件。
 - 钉住：当前文件移到一个独立窗口（位置不变），不再跟随资源管理器，一直保留到点关闭或在其中按 Esc；再按空格会打开新的预览，可钉住多个文件并排对比。钉住的窗口出现在任务栏中。
@@ -102,7 +103,7 @@
 - PSD 小图标用文件内嵌缩略图，大图标读取完整合成图；AI 使用 Illustrator 保存的内嵌预览。
 - 注册写入 HKLM，因此安装需要管理员权限：资源管理器的隔离缩略图进程看不到按用户（HKCU）注册的组件。
 - 缩略图右下角带格式角标（PSD、AI、CDR…），配色与各家官方软件图标一致，过小的图标不画。若该格式默认用其他软件打开，资源管理器会在同一位置叠加那个软件的图标，此时不画角标以免重叠；默认用 OctLook 打开的格式不叠加系统图标，只显示格式角标。
-- 安装时同时注册（仅图片与设计格式）：「设置 › 默认应用」中可选择 OctLook；右键「打开方式」列出 OctLook；经典右键菜单（Win11 为「显示更多选项」）增加「用 OctLook 打开」。安装程序不会擅自修改默认应用。视频、音频、文本与字体不注册「打开方式」，以免影响系统自带的缩略图（例如字体文件的系统预览）。
+- 安装时同时注册（仅图片与设计格式）：「设置 › 默认应用」中可选择 OctLook；右键「打开方式」列出 OctLook；经典右键菜单（Win11 为「显示更多选项」）增加「用 OctLook 打开」。安装程序不会擅自修改默认应用。视频、音频、文本、字体与 Word 文档不注册「打开方式」，以免影响系统自带的缩略图（例如字体文件的系统预览）。
 - 安装和卸载时会清除缩略图缓存；缓存文件被资源管理器占用，实际在下次重启时删除（不弹重启提示）。想立即生效可手动「磁盘清理 → 缩略图」。
 
 调试：`cargo run -p octlook-shell --example probe -- <文件> <输出.png> [尺寸] [--direct <dll>]`，前者走与资源管理器相同的系统管线，`--direct` 绕过注册直接调用 DLL。
@@ -179,11 +180,11 @@ src
                 调色矩阵（edits）、裁剪数学（crop）、标注（annotate）、合成导出（render）、主色（palette）
   hooks/        交互逻辑（视口、取色、PDF 光栅、键盘、拖放、空格预览窗、默认软件）
   store/        zustand 状态（view 视图 · edit 编辑 · text 文字提取 · library 文件列表）
-  components/   纯 UI（stage 图片舞台 · viewers 影音 / 文本 / 字体查看器 · chrome 标题栏与菜单 · panels 侧栏）
+  components/   纯 UI（stage 图片舞台 · viewers 影音 / 文本 / 字体 / 文档查看器 · chrome 标题栏与菜单 · panels 侧栏）
   PreviewApp.tsx 空格预览窗（同一前端包，按窗口标签切换）
 ```
 
-已复用的开源组件：`image`、`resvg`、`fast_image_resize`、`zip`、`kamadak-exif`、`trash`、`lofty`、`chardetng`、`encoding_rs`、`ttf-parser`、pdf.js、highlight.js、marked、DOMPurify、PaddleOCR PP-OCRv5 模型、ONNX Runtime（`ort`）、Ghostscript、`ruzstd`、Windows WIC、macOS ImageIO、lucide 图标、Inter 字体。PSD 解析自研，原因是现有 crate（`psd`、`rawpsd`）不支持 PSB 或 16/32 bit。
+已复用的开源组件：`image`、`resvg`、`fast_image_resize`、`zip`、`kamadak-exif`、`trash`、`lofty`、`chardetng`、`encoding_rs`、`ttf-parser`、pdf.js、docx-preview、highlight.js、marked、DOMPurify、PaddleOCR PP-OCRv5 模型、ONNX Runtime（`ort`）、Ghostscript、`ruzstd`、Windows WIC、macOS ImageIO、lucide 图标、Inter 字体。PSD 解析自研，原因是现有 crate（`psd`、`rawpsd`）不支持 PSB 或 16/32 bit。
 
 ## 支持一下
 

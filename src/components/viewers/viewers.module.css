@@ -189,6 +189,25 @@
   user-select: none;
 }
 /* A rendered HTML page, on white as a browser would show it. */
+/* Word documents: white pages on the stage, as in Word's print layout. */
+.docx {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  user-select: text;
+}
+/* Two classes: outranks the library's own `.docx-wrapper` rules, injected later. */
+.docx :global(.docx-wrapper) {
+  padding: 24px 0 0; /* PAD in DocxView.tsx */
+  background: transparent;
+}
+.docx :global(.docx-wrapper > section.docx) {
+  margin-bottom: 24px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 8px 24px rgb(0 0 0 / 0.25);
+}
+
 .page {
   flex: 1;
   min-height: 0;

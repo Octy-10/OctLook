@@ -47,7 +47,7 @@ export function Stage({ source, loading, error }: Omit<SourceState, "source"> & 
   /** What is on stage: the applied crop, or everything while re-cropping. */
   const content = useMemo(() => (full && crop && !draft ? { ...full, ...crop } : full), [full, crop, draft]);
 
-  useEffect(() => resetView(), [source, resetView]);
+  useEffect(() => resetView(source?.kind === "pdf" ? source.pages : 1), [source, resetView]);
   // Edits and extracted text belong to a single image (or page); edits are kept for when it comes back.
   useEffect(() => {
     const { entries, index } = useLibrary.getState();
@@ -62,11 +62,16 @@ export function Stage({ source, loading, error }: Omit<SourceState, "source"> & 
 
   const layers = (() => {
     if (!source || !full || !content || error) return null;
-    const raster = source.kind === "image" || source.kind === "bitmap"; // vectors have no pixels to show
+    // An animated SVG is an <img> too (see `decodedImage`), yet a vector.
+    const live = source.kind === "image" && source.meta.format === "SVG";
+    const raster = (source.kind === "image" && !live) || source.kind === "bitmap"; // vectors have no pixels to show
     const box: CSSProperties = {
       width: content.width,
       height: content.height,
       transform: cssTransform(view, content.orientation),
+      // A will-change layer is rasterised once and then stretched: an animated SVG, repainted
+      // every frame anyway, is painted at the scale on show instead.
+      willChange: live ? "auto" : undefined,
       imageRendering: raster && view.scale * devicePixelRatio >= PIXELATED_FROM ? "pixelated" : "auto",
       overflow: draft ? "visible" : "hidden", // crop handles overhang the box
     };

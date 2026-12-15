@@ -20,9 +20,9 @@ const any = (...ms: ((e: KeyboardEvent) => boolean)[]) => (e: KeyboardEvent) => 
 const library = () => useLibrary.getState();
 const view = () => useViewState.getState();
 
-const pageStep = (delta: number) => {
+export const pageStep = (delta: number) => {
   const { page, setPage } = view();
-  setPage(Math.max(1, page + delta)); // clamped to the page count by the PDF layer
+  setPage(page + delta);
 };
 
 /** Global keyboard map. Documented in the empty state and README. */

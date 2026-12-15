@@ -6,7 +6,7 @@
 //! * `Encoded` – an image extracted verbatim from a container (no re-encode).
 //! * `Pixels`  – RGBA8 decoded in Rust.
 //!
-//! Video, audio, text and fonts are `Native` too: `meta.category` sends them
+//! Video, audio, text, fonts and documents are `Native` too: `meta.category` sends them
 //! to their own viewers instead of the image stage.
 
 mod blender;
@@ -139,7 +139,7 @@ pub fn decode(path: &Path, purpose: Purpose) -> Result<Decoded> {
             None => Decoded::new(format, Payload::Native, Source::Full),
         },
         // Played or shown by the WebView; thumbnails are drawn there too, from `meta.category`.
-        Format::Video(_) | Format::Audio(_) | Format::Text(_) | Format::Font(_) => {
+        Format::Video(_) | Format::Audio(_) | Format::Text(_) | Format::Font(_) | Format::Document(_) => {
             Decoded::new(format, Payload::Native, Source::Full)
         }
         Format::Pdf => Decoded::new(format, Payload::Pdf(pdf_bytes(purpose, || std::fs::read(path))?), Source::Full),

@@ -14,15 +14,19 @@ interface ViewState {
   view: View;
   /** Fit-to-window scale for the current content, published by the stage. */
   fitScale: number;
+  /** The page on show (1-based), within `pages`, the current document's count. */
   page: number;
+  pages: number;
   backdrop: Backdrop;
   theme: Theme;
   filmstrip: boolean;
   panel: Panel | null;
   picker: boolean;
   setView(update: Partial<View> | ((v: View) => View)): void;
-  resetView(): void;
+  /** A new document on stage, of `pages` pages: back to its first, fitted. */
+  resetView(pages?: number): void;
   setFitScale(scale: number): void;
+  /** Turns to `page`, kept within the document. */
   setPage(page: number): void;
   cycleBackdrop(): void;
   setBackdrop(backdrop: Backdrop): void;
@@ -38,15 +42,16 @@ export const useViewState = create<ViewState>()(
       view: initialView(),
       fitScale: 1,
       page: 1,
+      pages: 1,
       backdrop: "dark",
       theme: "system",
       filmstrip: true,
       panel: null,
       picker: false,
       setView: (update) => set((s) => ({ view: typeof update === "function" ? update(s.view) : { ...s.view, ...update } })),
-      resetView: () => set({ view: initialView(), page: 1 }),
+      resetView: (pages = 1) => set({ view: initialView(), page: 1, pages }),
       setFitScale: (fitScale) => set({ fitScale }),
-      setPage: (page) => set({ page, view: initialView() }),
+      setPage: (page) => set((s) => ({ page: Math.min(Math.max(1, page), s.pages), view: initialView() })),
       cycleBackdrop: () => set((s) => ({ backdrop: BACKDROPS[(BACKDROPS.indexOf(s.backdrop) + 1) % BACKDROPS.length] })),
       setBackdrop: (backdrop) => set({ backdrop }),
       setTheme: (theme) => set({ theme }),

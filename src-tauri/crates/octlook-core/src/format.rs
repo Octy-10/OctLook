@@ -15,6 +15,7 @@ pub enum Category {
     Audio,
     Text,
     Font,
+    Document,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -48,6 +49,8 @@ pub enum Format {
     /// Plain text, markup or source code; the label names the language.
     Text(&'static str),
     Font(&'static str),
+    /// Office documents, laid out by the WebView.
+    Document(&'static str),
 }
 
 /// Single source of truth for supported extensions: (extension, family).
@@ -109,6 +112,7 @@ const TABLE: &[(&str, Format)] = &[
     ("ps1", Format::Text("PowerShell")), ("bat", Format::Text("批处理")), ("cmd", Format::Text("批处理")),
     ("ttf", Format::Font("TrueType")), ("otf", Format::Font("OpenType")), ("ttc", Format::Font("TrueType 集合")),
     ("otc", Format::Font("OpenType 集合")), ("woff", Format::Font("WOFF")), ("woff2", Format::Font("WOFF2")),
+    ("docx", Format::Document("Word 文档")), ("docm", Format::Document("Word 文档")), ("dotx", Format::Document("Word 模板")),
 ];
 
 pub fn extension(path: &Path) -> Option<String> {
@@ -188,6 +192,7 @@ impl Format {
                 | Format::ZipPreview(_)
                 | Format::Blender
                 | Format::Text(_)
+                | Format::Document(_)
         )
     }
 
@@ -197,6 +202,7 @@ impl Format {
             Format::Audio(_) => Category::Audio,
             Format::Text(_) => Category::Text,
             Format::Font(_) => Category::Font,
+            Format::Document(_) => Category::Document,
             _ => Category::Image,
         }
     }
@@ -204,7 +210,7 @@ impl Format {
     pub fn label(self) -> &'static str {
         match self {
             Format::Native(n) | Format::Raster(n) | Format::OsCodec(n) | Format::ZipPreview(n) | Format::PostScript(n) => n,
-            Format::Video(n) | Format::Audio(n) | Format::Text(n) | Format::Font(n) => n,
+            Format::Video(n) | Format::Audio(n) | Format::Text(n) | Format::Font(n) | Format::Document(n) => n,
             Format::Svg => "SVG",
             Format::Pdf => "PDF",
             Format::Ai { .. } => "Adobe Illustrator",

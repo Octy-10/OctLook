@@ -1,5 +1,5 @@
 import { ContextMenu, useContextMenu } from "./components/chrome/ContextMenu";
-import { Hud } from "./components/chrome/Hud";
+import { HUD_IDLE_MS, Hud } from "./components/chrome/Hud";
 import { SideNav } from "./components/chrome/SideNav";
 import { TitleBar } from "./components/chrome/TitleBar";
 import { EmptyState } from "./components/EmptyState";
@@ -17,8 +17,6 @@ import { useSource } from "./hooks/useSource";
 import { useLibrary } from "./store/library";
 import { useViewState } from "./store/view";
 import styles from "./App.module.css";
-
-const HUD_IDLE_MS = 1400;
 
 export function App() {
   useKeyboard();

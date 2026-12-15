@@ -4,13 +4,16 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 import { api } from "../lib/ipc";
+import { pageStep } from "./useAppBindings";
 import { exifOrientation } from "../lib/viewport";
 import type { Source } from "../lib/source";
 import { useLibrary } from "../store/library";
 import type { SourceState } from "./useSource";
 
 /** Window content for files without a size of their own (CSS px). */
-const SIZES = { audio: [480, 104], text: [820, 900], font: [960, 680], none: [560, 360] } as const;
+const SIZES = { audio: [480, 104], text: [820, 900], font: [960, 680], document: [860, 1000], none: [560, 360] } as const;
+
+const PAGE_KEYS: Partial<Record<string, number>> = { ArrowUp: -1, PageUp: -1, ArrowDown: 1, PageDown: 1 };
 
 /** Whether this window was pinned: it then keeps its file instead of following Explorer. */
 export const usePinned = create(() => ({ pinned: false }));
@@ -52,6 +55,7 @@ async function naturalSize(source: Source | null): Promise<readonly [number, num
     case "audio":
     case "text":
     case "font":
+    case "document":
       return SIZES[source.kind];
     default:
       return SIZES.none;
@@ -66,8 +70,11 @@ async function naturalSize(source: Source | null): Promise<readonly [number, num
  */
 export function usePreviewWindow({ source, loading, error }: SourceState, bar: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    // Once clicked, a preview has the keyboard: Esc closes it, and Space too while it is the Space preview.
+    // Once clicked, a preview has the keyboard: Esc closes it, and Space too while it is the
+    // Space preview; ↑ ↓ turn a PDF's pages, as in the main window.
     const onKey = (e: KeyboardEvent) => {
+      const step = PAGE_KEYS[e.key];
+      if (step) return pageStep(step);
       if (e.key !== "Escape" && (usePinned.getState().pinned || e.key !== " ")) return;
       e.preventDefault();
       closePreview();

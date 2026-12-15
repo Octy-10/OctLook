@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, FileText, Film, Music, Play, Type, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronUp, FileText, FileType2, Film, Music, Play, Type, type LucideIcon } from "lucide-react";
 
 import { useAsync } from "../../hooks/useAsync";
 import { useElementSize } from "../../hooks/useElementSize";
@@ -21,7 +21,7 @@ const loadThumb = (path: string) => getThumbnail(path, THUMB_PX);
 const extension = (name: string) => name.slice(name.lastIndexOf(".") + 1).toUpperCase();
 
 /** Stand-ins for files nothing could be drawn for (audio without cover art, undecodable video…). */
-const ICONS: Partial<Record<Category, LucideIcon>> = { video: Film, audio: Music, text: FileText, font: Type };
+const ICONS: Partial<Record<Category, LucideIcon>> = { video: Film, audio: Music, text: FileText, font: Type, document: FileType2 };
 
 const Thumb = memo(function Thumb({ entry }: { entry: FileEntry }) {
   const thumb = useAsync(entry.path, loadThumb);

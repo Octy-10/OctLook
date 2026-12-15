@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Pin } from "lucide-react";
 
 import { PreviewContextMenu, useContextMenu } from "./components/chrome/ContextMenu";
+import { HUD_IDLE_MS, PageHud } from "./components/chrome/Hud";
 import { OpenElsewhere } from "./components/chrome/OpenElsewhere";
 import { CLOSE, Glyph, WindowButtons } from "./components/chrome/TitleBar";
 import bar from "./components/chrome/TitleBar.module.css";
@@ -9,6 +10,7 @@ import { Logo } from "./components/Logo";
 import { Toaster } from "./components/Overlays";
 import { SourceStage } from "./components/viewers/SourceStage";
 import { useTheme, useWindowFlags } from "./hooks/useAppBindings";
+import { useIdle } from "./hooks/useIdle";
 import { closePreview, usePinned, usePreviewWindow } from "./hooks/usePreviewWindow";
 import { useSource } from "./hooks/useSource";
 import { api } from "./lib/ipc";
@@ -28,6 +30,7 @@ export function PreviewApp() {
   const entry = useCurrentEntry();
   const pinned = usePinned((s) => s.pinned);
   const { maximized } = useWindowFlags();
+  const idle = useIdle(HUD_IDLE_MS);
   if (!entry) return null;
   // The preview stays on top: once another app took the file, it steps aside (unless pinned).
   const leave = () => !pinned && closePreview();
@@ -79,6 +82,8 @@ export function PreviewApp() {
       <main className={styles.main} data-context-menu>
         <div className={styles.viewer}>
           <SourceStage {...state} />
+          {/* The page count belongs to the stage, which only a PDF (among multi-page files) is on. */}
+          {state.source?.kind === "pdf" && <PageHud hidden={idle} />}
         </div>
       </main>
       {menu.at && <PreviewContextMenu at={menu.at} path={entry.path} onClose={menu.close} onOpened={leave} />}
